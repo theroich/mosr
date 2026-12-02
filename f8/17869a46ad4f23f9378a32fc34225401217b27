@@ -1,0 +1,70 @@
+.github/workflows/ci.yml
+  h_c714c5d6d16f81 1-28
+.github/workflows/release.yml
+  h_c714c5d6d16f81 1-37
+.goreleaser.yaml
+  h_c714c5d6d16f81 7,18,23-26,32-35,41-43,46-57
+Makefile
+  h_c714c5d6d16f81 1-44
+README.md
+  h_c714c5d6d16f81 17-43,45-46,108,129-130,134-146
+cmd/mosr/main.go
+  h_c714c5d6d16f81 8
+go.mod
+  h_c714c5d6d16f81 1
+install.sh
+  h_c714c5d6d16f81 1-212
+internal/cli/cli_test.go
+  h_c714c5d6d16f81 12-14,186-233
+internal/cli/marketplace.go
+  h_c714c5d6d16f81 16-20
+internal/cli/root.go
+  h_c714c5d6d16f81 19-25,51,94
+internal/cli/version.go
+  h_c714c5d6d16f81 1-101
+internal/git/repo.go
+  h_c714c5d6d16f81 12-13
+internal/git/runner.go
+  h_c714c5d6d16f81 12
+internal/publisher/manage.go
+  h_c714c5d6d16f81 11-14
+internal/publisher/manage_test.go
+  h_c714c5d6d16f81 9-10
+internal/publisher/publisher.go
+  h_c714c5d6d16f81 13-16
+internal/publisher/publisher_test.go
+  h_c714c5d6d16f81 10-11
+internal/remote/remote.go
+  h_c714c5d6d16f81 16-19
+internal/remote/remote_test.go
+  h_c714c5d6d16f81 10-12
+internal/skills/frontmatter.go
+  h_c714c5d6d16f81 12
+internal/skills/scanner.go
+  h_c714c5d6d16f81 15-16
+internal/tui/delete_modal.go
+  h_c714c5d6d16f81 12-13
+internal/tui/marketplace.go
+  h_c714c5d6d16f81 13-17
+internal/tui/modals.go
+  h_c714c5d6d16f81 10-12
+internal/tui/model.go
+  h_c714c5d6d16f81 18-22
+internal/tui/remote_view.go
+  h_c714c5d6d16f81 9
+internal/tui/tui_test.go
+  h_c714c5d6d16f81 14-16
+internal/tui/view.go
+  h_c714c5d6d16f81 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "f817869a46ad4f23f9378a32fc34225401217b27",
+  "prompts": {},
+  "humans": {
+    "h_c714c5d6d16f81": {
+      "author": "roicastrocasal <roicc@inditex.com>"
+    }
+  }
+}
