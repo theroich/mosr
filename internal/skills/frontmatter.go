@@ -9,7 +9,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/mosr-cli/mosr/internal/errs"
+	"github.com/theroich/mosr/internal/errs"
 )
 
 var validIDPattern = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$`)

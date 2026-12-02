@@ -14,7 +14,36 @@
 
 ## Installation
 
+### Install script (macOS / Linux)
+
+Run [`install.sh`](install.sh) to download the latest release archive, verify its SHA256 checksum, and install `mosr` into `~/.local/bin` (override with `MOSR_INSTALL_DIR` or `MOSR_VERSION`):
+
 ```bash
+# While the repository is private (uses authenticated `gh` CLI automatically):
+./install.sh
+
+# Or using a GitHub token without `gh`:
+GITHUB_TOKEN=<your_token> ./install.sh
+
+# Once the repository is public:
+curl -fsSL https://raw.githubusercontent.com/theroich/mosr/main/install.sh | sh
+```
+
+### Go install
+
+```bash
+# While the repository is private:
+GOPRIVATE=github.com/theroich/mosr go install github.com/theroich/mosr/cmd/mosr@latest
+
+# Once the repository is public:
+go install github.com/theroich/mosr/cmd/mosr@latest
+```
+
+### Build from source
+
+```bash
+make build
+# or:
 go build -o mosr ./cmd/mosr
 ```
 
@@ -76,6 +105,7 @@ You can configure it via CLI or directly inside MOSR by pressing `c`:
 | `mosr scan [directory]` | List detected skills in a local directory (`--json`). |
 | `mosr config [set\|clear]` | Show or configure your target GitHub repository. |
 | `mosr save [directory]` | Non-interactive save of local skills to a branch. |
+| `mosr version` | Print MOSR version, commit, and build metadata (`--json`). |
 
 ### CLI Examples
 
@@ -96,6 +126,21 @@ You can configure it via CLI or directly inside MOSR by pressing `c`:
 ## Development Verification
 
 ```bash
+make test
+# or directly:
 go vet ./...
 go test -race -v ./...
 ```
+
+## Versioning & Releases
+
+MOSR follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.PATCH`, with optional prerelease suffixes such as `v0.1.0-rc.1`):
+
+1. Ensure `main` is clean and all checks pass (`make test`).
+2. Create and push a SemVer tag:
+
+```bash
+make release VERSION=v0.1.0
+```
+
+Pushing any `v*` tag triggers [`.github/workflows/release.yml`](.github/workflows/release.yml), which runs `go vet` and `go test -race`, then invokes GoReleaser ([`.goreleaser.yaml`](.goreleaser.yaml)) to publish cross-platform binaries (`darwin`, `linux`, `windows` for `amd64` and `arm64`), `checksums.txt`, and changelog notes on GitHub Releases (marking `-rc`/prerelease tags automatically).

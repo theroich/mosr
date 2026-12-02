@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mosr-cli/mosr/internal/git"
-	"github.com/mosr-cli/mosr/internal/skills"
+	"github.com/theroich/mosr/internal/git"
+	"github.com/theroich/mosr/internal/skills"
 )
 
 func TestImportFromMarketplaceAndDeleteOps(t *testing.T) {

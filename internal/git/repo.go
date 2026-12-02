@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/mosr-cli/mosr/internal/errs"
-	"github.com/mosr-cli/mosr/internal/state"
+	"github.com/theroich/mosr/internal/errs"
+	"github.com/theroich/mosr/internal/state"
 )
 
 var (

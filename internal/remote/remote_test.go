@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mosr-cli/mosr/internal/git"
-	"github.com/mosr-cli/mosr/internal/publisher"
-	"github.com/mosr-cli/mosr/internal/skills"
+	"github.com/theroich/mosr/internal/git"
+	"github.com/theroich/mosr/internal/publisher"
+	"github.com/theroich/mosr/internal/skills"
 )
 
 func TestFetchBranchSkillsAcrossMultipleBranches(t *testing.T) {

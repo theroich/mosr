@@ -5,7 +5,7 @@ import (
 	"context"
 	"os"
 
-	"github.com/mosr-cli/mosr/internal/cli"
+	"github.com/theroich/mosr/internal/cli"
 )
 
 func main() {

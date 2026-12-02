@@ -9,8 +9,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/mosr-cli/mosr/internal/publisher"
-	"github.com/mosr-cli/mosr/internal/state"
+	"github.com/theroich/mosr/internal/publisher"
+	"github.com/theroich/mosr/internal/state"
 )
 
 type deleteKind int

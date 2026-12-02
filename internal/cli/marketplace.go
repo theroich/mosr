@@ -13,11 +13,11 @@ import (
 	"github.com/charmbracelet/lipgloss/table"
 	"github.com/spf13/cobra"
 
-	"github.com/mosr-cli/mosr/internal/errs"
-	"github.com/mosr-cli/mosr/internal/git"
-	"github.com/mosr-cli/mosr/internal/publisher"
-	"github.com/mosr-cli/mosr/internal/state"
-	"github.com/mosr-cli/mosr/internal/tui"
+	"github.com/theroich/mosr/internal/errs"
+	"github.com/theroich/mosr/internal/git"
+	"github.com/theroich/mosr/internal/publisher"
+	"github.com/theroich/mosr/internal/state"
+	"github.com/theroich/mosr/internal/tui"
 )
 
 func newMarketplaceCmd(stdout io.Writer) *cobra.Command {

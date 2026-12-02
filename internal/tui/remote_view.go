@@ -6,7 +6,7 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/mosr-cli/mosr/internal/skills"
+	"github.com/theroich/mosr/internal/skills"
 )
 
 func (m Model) renderRepoModeBody() string {

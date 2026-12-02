@@ -8,10 +8,10 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/mosr-cli/mosr/internal/errs"
-	"github.com/mosr-cli/mosr/internal/git"
-	"github.com/mosr-cli/mosr/internal/skills"
-	"github.com/mosr-cli/mosr/internal/state"
+	"github.com/theroich/mosr/internal/errs"
+	"github.com/theroich/mosr/internal/git"
+	"github.com/theroich/mosr/internal/skills"
+	"github.com/theroich/mosr/internal/state"
 )
 
 // ImportOptions configures importing skills from an external marketplace repository into a destination branch.

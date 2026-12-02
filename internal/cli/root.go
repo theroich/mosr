@@ -16,17 +16,14 @@ import (
 	"github.com/mattn/go-isatty"
 	"github.com/spf13/cobra"
 
-	"github.com/mosr-cli/mosr/internal/errs"
-	"github.com/mosr-cli/mosr/internal/git"
-	"github.com/mosr-cli/mosr/internal/publisher"
-	"github.com/mosr-cli/mosr/internal/remote"
-	"github.com/mosr-cli/mosr/internal/skills"
-	"github.com/mosr-cli/mosr/internal/state"
-	"github.com/mosr-cli/mosr/internal/tui"
+	"github.com/theroich/mosr/internal/errs"
+	"github.com/theroich/mosr/internal/git"
+	"github.com/theroich/mosr/internal/publisher"
+	"github.com/theroich/mosr/internal/remote"
+	"github.com/theroich/mosr/internal/skills"
+	"github.com/theroich/mosr/internal/state"
+	"github.com/theroich/mosr/internal/tui"
 )
-
-// Version is set at build time via ldflags.
-var Version = "dev"
 
 // Execute runs the MOSR CLI with explicit args and writers, returning the process exit code.
 func Execute(ctx context.Context, args []string, stdout, stderr io.Writer) int {
@@ -51,7 +48,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	rootCmd := &cobra.Command{
 		Use:           "mosr [directory]",
 		Short:         "MOSR (My Own Skill Repository) — scan, inspect, import, and manage Agent Skills with a modern TUI",
-		Version:       Version,
+		Version:       FormatVersion(CurrentBuildInfo()),
 		SilenceErrors: true,
 		SilenceUsage:  true,
 		Args:          cobra.MaximumNArgs(1),
@@ -94,6 +91,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		newScanCmd(stdout),
 		newConfigCmd(stdout),
 		newSaveCmd(stdout),
+		newVersionCmd(stdout),
 	)
 
 	err := rootCmd.ExecuteContext(ctx)

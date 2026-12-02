@@ -7,9 +7,9 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/mosr-cli/mosr/internal/git"
-	"github.com/mosr-cli/mosr/internal/publisher"
-	"github.com/mosr-cli/mosr/internal/skills"
+	"github.com/theroich/mosr/internal/git"
+	"github.com/theroich/mosr/internal/publisher"
+	"github.com/theroich/mosr/internal/skills"
 )
 
 func (m Model) renderSaveModal() string {

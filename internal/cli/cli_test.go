@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mosr-cli/mosr/internal/errs"
-	"github.com/mosr-cli/mosr/internal/git"
-	"github.com/mosr-cli/mosr/internal/skills"
+	"github.com/theroich/mosr/internal/errs"
+	"github.com/theroich/mosr/internal/git"
+	"github.com/theroich/mosr/internal/skills"
 )
 
 func TestCLIScanConfigAndSave(t *testing.T) {
@@ -181,5 +181,53 @@ func TestCLIScanConfigAndSave(t *testing.T) {
 	code = Execute(context.Background(), []string{"config", "clear"}, &out, &errBuf)
 	if code != errs.ExitOK {
 		t.Fatalf("config clear exited %d", code)
+	}
+}
+
+func TestFormatVersionAndCommands(t *testing.T) {
+	if got := FormatVersion(BuildInfo{Version: "dev", Commit: "none", BuildDate: "unknown"}); got != "dev" {
+		t.Fatalf("expected bare dev version, got %q", got)
+	}
+	if got := FormatVersion(BuildInfo{Version: "v0.1.0", Commit: "abc1234", BuildDate: "2026-12-02T22:00:00Z"}); got != "v0.1.0 (commit abc1234, built 2026-12-02T22:00:00Z)" {
+		t.Fatalf("unexpected formatted version: %q", got)
+	}
+
+	origVersion, origCommit, origDate := Version, Commit, BuildDate
+	t.Cleanup(func() {
+		Version, Commit, BuildDate = origVersion, origCommit, origDate
+	})
+	Version, Commit, BuildDate = "v0.2.0", "deadbee", "2026-12-02T23:00:00Z"
+
+	var out, errBuf bytes.Buffer
+	code := Execute(context.Background(), []string{"--version"}, &out, &errBuf)
+	if code != errs.ExitOK {
+		t.Fatalf("--version exited %d: %s", code, errBuf.String())
+	}
+	if !strings.Contains(out.String(), "v0.2.0 (commit deadbee, built 2026-12-02T23:00:00Z)") {
+		t.Fatalf("unexpected --version output: %q", out.String())
+	}
+
+	out.Reset()
+	errBuf.Reset()
+	code = Execute(context.Background(), []string{"version"}, &out, &errBuf)
+	if code != errs.ExitOK {
+		t.Fatalf("version exited %d: %s", code, errBuf.String())
+	}
+	if !strings.Contains(out.String(), "mosr v0.2.0 (commit deadbee, built 2026-12-02T23:00:00Z)") {
+		t.Fatalf("unexpected version output: %q", out.String())
+	}
+
+	out.Reset()
+	errBuf.Reset()
+	code = Execute(context.Background(), []string{"version", "--json"}, &out, &errBuf)
+	if code != errs.ExitOK {
+		t.Fatalf("version --json exited %d: %s", code, errBuf.String())
+	}
+	var bi BuildInfo
+	if err := json.Unmarshal(out.Bytes(), &bi); err != nil {
+		t.Fatalf("invalid json from version --json: %v\n%s", err, out.String())
+	}
+	if bi.Version != "v0.2.0" || bi.Commit != "deadbee" || bi.BuildDate != "2026-12-02T23:00:00Z" || bi.GoVersion == "" || bi.OS == "" || bi.Arch == "" {
+		t.Fatalf("unexpected BuildInfo JSON: %+v", bi)
 	}
 }

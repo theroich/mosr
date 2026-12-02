@@ -4,7 +4,7 @@ project_name: mosr
 
 before:
   hooks:
-    - go mod tidy
+    - go mod verify
 
 builds:
   - id: mosr
@@ -15,23 +15,46 @@ builds:
     goos:
       - darwin
       - linux
+      - windows
     goarch:
       - amd64
       - arm64
     ldflags:
-      - -s -w -X github.com/mosr-cli/mosr/internal/cli.Version={{.Version}}
+      - -s -w
+      - -X github.com/theroich/mosr/internal/cli.Version={{.Version}}
+      - -X github.com/theroich/mosr/internal/cli.Commit={{.ShortCommit}}
+      - -X github.com/theroich/mosr/internal/cli.BuildDate={{.Date}}
 
 archives:
   - id: default
     formats:
       - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
 
 checksum:
   name_template: "checksums.txt"
 
+release:
+  prerelease: auto
+
 changelog:
   sort: asc
+  groups:
+    - title: Features
+      regexp: '^feat'
+      order: 0
+    - title: Bug Fixes
+      regexp: '^fix'
+      order: 1
+    - title: Enhancements
+      regexp: '^refactor|^perf'
+      order: 2
+    - title: Other
+      order: 999
   filters:
     exclude:
       - "^docs:"

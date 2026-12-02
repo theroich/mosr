@@ -9,7 +9,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/mosr-cli/mosr/internal/errs"
+	"github.com/theroich/mosr/internal/errs"
 )
 
 // Result holds raw stdout/stderr from a git invocation.

@@ -1,4 +1,4 @@
-module github.com/mosr-cli/mosr
+module github.com/theroich/mosr
 
 go 1.26.0
 
