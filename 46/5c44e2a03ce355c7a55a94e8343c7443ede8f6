@@ -1,0 +1,20 @@
+README.md
+  h_c714c5d6d16f81 3,5-9,13-14,18,24,27,30,33,36-40,44,47,49,55-58,61-97,103,106,108-117,119,124-125,128,130,136,138,141-143,146-147,150-151,154,156,158-160,162,164,166
+docs/README.md
+  h_c714c5d6d16f81 1-17
+docs/architecture.md
+  h_c714c5d6d16f81 1-74
+docs/development.md
+  h_c714c5d6d16f81 1-90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "465c44e2a03ce355c7a55a94e8343c7443ede8f6",
+  "prompts": {},
+  "humans": {
+    "h_c714c5d6d16f81": {
+      "author": "roicastrocasal <roicc@inditex.com>"
+    }
+  }
+}
