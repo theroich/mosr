@@ -128,10 +128,10 @@ func (m Model) updateMarketplaceMode(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch key {
 	case "q", "ctrl+c":
 		return m, tea.Quit
-	case "b":
-		return m.switchToRepoMode()
-	case "m":
-		return m.switchToLocalMode()
+	case "tab":
+		return m.nextMode()
+	case "shift+tab":
+		return m.prevMode()
 	case "?":
 		m.view = viewHelpModal
 		return m, nil
@@ -155,26 +155,6 @@ func (m Model) updateMarketplaceMode(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.mFocus = marketFocusFilter
 		m.marketFilterInput.Focus()
 		return m, textinput.Blink
-	case "tab":
-		switch m.mFocus {
-		case marketFocusRepos:
-			m.mFocus = marketFocusSkills
-		case marketFocusSkills:
-			m.mFocus = marketFocusInspector
-		default:
-			m.mFocus = marketFocusRepos
-		}
-		return m, nil
-	case "shift+tab":
-		switch m.mFocus {
-		case marketFocusRepos:
-			m.mFocus = marketFocusInspector
-		case marketFocusSkills:
-			m.mFocus = marketFocusRepos
-		default:
-			m.mFocus = marketFocusSkills
-		}
-		return m, nil
 	case "left", "h":
 		switch m.mFocus {
 		case marketFocusSkills:
@@ -229,6 +209,9 @@ func (m Model) updateMarketplaceMode(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case "a":
 		m.toggleMarketSelectAllFiltered()
+		return m, nil
+	case "u", "A":
+		m.deselectAllMarket()
 		return m, nil
 	case "i":
 		m.invertMarketSelectionFiltered()
@@ -575,6 +558,13 @@ func (m *Model) toggleMarketSelectAllFiltered() {
 	}
 }
 
+func (m *Model) deselectAllMarket() {
+	if m.activeMarketRepoURL == "" {
+		return
+	}
+	delete(m.marketSelected, m.activeMarketRepoURL)
+}
+
 func (m *Model) invertMarketSelectionFiltered() {
 	snap, ok := m.activeMarketplaceSnapshot()
 	if !ok {
@@ -706,8 +696,7 @@ func (m Model) renderMarketplaceBody() string {
 				m.styles.modalTitle.Render("✦ Skill Marketplaces") + "\n\n" +
 					lipgloss.NewStyle().Foreground(colorTextMuted).Render("Add external skill repositories (like vercel-labs/skills, anthropics/skills, etc.) to browse their catalog and import skills into any branch of your repo.") + "\n\n" +
 					m.styles.keyCap.Render("+") + m.styles.keyDesc.Render(" add marketplace   ") +
-					m.styles.keyCap.Render("b") + m.styles.keyDesc.Render(" my Repo   ") +
-					m.styles.keyCap.Render("m") + m.styles.keyDesc.Render(" back to Local"),
+					m.styles.keyCap.Render("tab") + m.styles.keyDesc.Render(" switch view"),
 			)
 		return lipgloss.Place(m.width, bh, lipgloss.Center, lipgloss.Center, card)
 	}
@@ -844,7 +833,11 @@ func (m Model) renderMarketplaceSkillsPanel(panelW, panelH int) string {
 	} else if q := strings.TrimSpace(m.marketFilterInput.Value()); q != "" {
 		filterLine = lipgloss.NewStyle().Foreground(colorCyan).Render("🔍 " + truncateWidth(q, innerW-6) + " (esc)")
 	} else {
-		filterLine = lipgloss.NewStyle().Foreground(colorTextSubtle).Render("[/] filter • [space] select • [s] import")
+		hint := "[/] filter • [space] sel • [a] all • [u] none"
+		if innerW < lipgloss.Width(hint) {
+			hint = "[/] filter • [a] all • [u] none"
+		}
+		filterLine = lipgloss.NewStyle().Foreground(colorTextSubtle).Render(truncateWidth(hint, innerW))
 	}
 
 	var body string

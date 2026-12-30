@@ -68,41 +68,41 @@ Use **Local** mode to find and back up skills from your machine into your reposi
 
 - **Automatic discovery**: MOSR scans the current folder (press `d` to switch folders) and groups duplicate agent copies so you see each skill once with its source badges (`agents`, `claude`, etc.).
 - **Inspect before saving**: Switch between **Overview & `SKILL.md`** (`1`) and **Files** (`2`) in the right-hand inspector to review instructions, metadata, and bundled files.
-- **Filter & multi-select**: Press `/` to search by name, description, or source. Use `space` (or `x`) to toggle individual skills, `a` to select all, and `i` to invert your selection.
+- **Filter & multi-select**: Press `/` to search by name, description, or source. Use `space` (or `x`) to toggle individual skills, `a` to select all, `u` (or `A`) to deselect all, and `i` to invert your selection.
 - **Save to a branch**: Press `s` (or `enter`) to pick an existing branch or create a new one, choose whether to merge into or replace `skills/`, and push your selected skills.
 
-### 2. My Repo Mode (`b`)
+### 2. My Repo Mode (`tab`)
 
 ![MOSR Repo Mode](docs/img/Repo.png)
 
-Press `b` (or run `mosr browse`) to explore the branches stored in your configured GitHub repository:
+Press `tab` (or run `mosr browse`) to explore the branches stored in your configured GitHub repository:
 
 - **Branch & skill explorer**: Navigate branches on the left, open a branch (`→` or `enter`) to list its skills in the middle panel, and read `SKILL.md` or inspect its files on the right.
-- **Install command bar**: Select one or more skills with `space` to build the exact `npx skills add` command at the bottom of the screen.
+- **Install command bar**: Select one or more skills with `space` (or `a` / `u` to select all / deselect all) to build the exact `npx skills add` command at the bottom of the screen.
   - Toggle `-g` (`g`) for global installation, `-y` (`y`) to auto-confirm, and `--copy` (`o`) to copy files instead of symlinking.
   - Press `w` to copy the command to your clipboard or `p` to expand the full command preview.
   - When `-y` is enabled, press `e` to **run `npx skills add` directly in your current working directory**.
 - **Clean up branches and skills**: Press `D` (or `delete`) from the skills panel to remove selected skills from the branch, or press `D` from the branches panel to delete the entire remote branch.
 
-### 3. Marketplaces Mode (`m`)
+### 3. Marketplaces Mode (`tab`)
 
 ![MOSR Marketplaces Mode](docs/img/Market.png)
 
-Press `m` (or run `mosr marketplace browse`) to pull skills from public or shared external repositories into your own:
+Press `tab` to cycle to **Market** (or `shift+tab` from **Local**, or run `mosr marketplace browse`) to pull skills from public or shared external repositories into your own:
 
 - **Manage marketplaces**: Press `+` to add an external GitHub repository (with an optional custom display name and branch), or `D` to remove a saved marketplace from your list.
 - **Browse & inspect**: Select a marketplace to view all skills inside it and read their documentation before importing.
-- **Import to your repo**: Select the skills you want (`space`) and press `s` to import them directly into an existing or new branch of your own MOSR repository.
+- **Import to your repo**: Select the skills you want (`space`, `a` for all, `u` to deselect all) and press `s` to import them directly into an existing or new branch of your own MOSR repository.
 
 ## Keyboard & Mouse Shortcuts
 
 | Key / Mouse | Action |
 | --- | --- |
-| `b` / `m` | Switch between **Local**, **My Repo (`b`)**, and **Marketplaces (`m`)** |
+| `tab` / `shift+tab` | Switch between **Local**, **My Repo**, and **Marketplaces** |
 | `↑` / `↓` or `j` / `k` | Move cursor or scroll inspector |
-| `←` / `→` or `tab` | Switch active panel (`Branches / Marketplaces` → `Skills` → `Inspector`) |
+| `←` / `→` or `h` / `l` | Switch active panel (`List / Branches / Marketplaces` ↔ `Skills` ↔ `Inspector`) |
 | `space` / `x` | Select or unselect skill |
-| `a` / `i` | Select all / Invert selection |
+| `a` / `u` (`A`) / `i` | Select all / Deselect all / Invert selection |
 | `/` | Live filter skills by name, description, or source |
 | `1` / `2` | Switch Inspector tab (`Overview & SKILL.md` / `Files`) |
 | `s` / `enter` | Save local skills or import Marketplace skills into a branch |
@@ -121,13 +121,13 @@ In addition to the interactive terminal interface, MOSR provides subcommands for
 | Command | Description |
 | --- | --- |
 | `mosr [directory]` | Open MOSR in Local mode on `directory` (`.` by default). Supports `--repo` and `--branch`. |
-| `mosr browse` | Open MOSR directly in My Repo mode (`b`). |
+| `mosr browse` | Open MOSR directly in My Repo mode. |
 | `mosr branches` | List branches, inspect branch skills (`--branch`), and print `npx skills add` commands. |
 | `mosr branches remove-skills` | Delete one or more skills from a branch (`--branch`, `--skills id1,id2`). |
 | `mosr branches delete <branch>` | Delete an entire remote branch (requires `--yes`). |
 | `mosr marketplace add <repo>` | Save an external repository as a marketplace (`--name`, `--branch`). |
 | `mosr marketplace list` | List saved marketplaces (`--json`). |
-| `mosr marketplace browse` | Open MOSR directly in Marketplaces mode (`m`). |
+| `mosr marketplace browse` | Open MOSR directly in Marketplaces mode. |
 | `mosr marketplace import <mp>` | Import skills into a new or existing branch (`--branch`, `--skills` or `--all`, `--replace`). |
 | `mosr marketplace remove <mp>` | Remove a saved marketplace. |
 | `mosr scan [directory]` | List detected skills in a local directory (`--json`). |

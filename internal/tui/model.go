@@ -841,6 +841,28 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+func (m Model) nextMode() (Model, tea.Cmd) {
+	switch m.mode {
+	case modeLocal:
+		return m.switchToRepoMode()
+	case modeRepo:
+		return m.switchToMarketplaceMode()
+	default:
+		return m.switchToLocalMode()
+	}
+}
+
+func (m Model) prevMode() (Model, tea.Cmd) {
+	switch m.mode {
+	case modeLocal:
+		return m.switchToMarketplaceMode()
+	case modeRepo:
+		return m.switchToLocalMode()
+	default:
+		return m.switchToRepoMode()
+	}
+}
+
 func (m Model) switchToRepoMode() (Model, tea.Cmd) {
 	m.mode = modeRepo
 	m.syncLayoutSizes()
@@ -982,10 +1004,10 @@ func (m Model) updateMain(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch key {
 	case "q", "ctrl+c":
 		return m, tea.Quit
-	case "b":
-		return m.switchToRepoMode()
-	case "m":
-		return m.switchToMarketplaceMode()
+	case "tab":
+		return m.nextMode()
+	case "shift+tab":
+		return m.prevMode()
 	case "?":
 		m.view = viewHelpModal
 		return m, nil
@@ -993,12 +1015,11 @@ func (m Model) updateMain(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.focus = focusFilter
 		m.filterInput.Focus()
 		return m, textinput.Blink
-	case "tab":
-		if m.focus == focusList {
-			m.focus = focusInspector
-		} else {
-			m.focus = focusList
-		}
+	case "left", "h":
+		m.focus = focusList
+		return m, nil
+	case "right", "l":
+		m.focus = focusInspector
 		return m, nil
 	case "1":
 		m.inspTab = tabOverview
@@ -1028,6 +1049,9 @@ func (m Model) updateMain(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case "a":
 		m.toggleSelectAllFiltered()
+		return m, nil
+	case "u", "A":
+		m.deselectAllLocal()
 		return m, nil
 	case "i":
 		m.invertSelectionFiltered()
@@ -1109,10 +1133,10 @@ func (m Model) updateRepoMode(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch key {
 	case "q", "ctrl+c":
 		return m, tea.Quit
-	case "b":
-		return m.switchToLocalMode()
-	case "m":
-		return m.switchToMarketplaceMode()
+	case "tab":
+		return m.nextMode()
+	case "shift+tab":
+		return m.prevMode()
 	case "?":
 		m.view = viewHelpModal
 		return m, nil
@@ -1135,26 +1159,6 @@ func (m Model) updateRepoMode(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.rFocus = repoFocusFilter
 		m.remoteFilterInput.Focus()
 		return m, textinput.Blink
-	case "tab":
-		switch m.rFocus {
-		case repoFocusBranches:
-			m.rFocus = repoFocusSkills
-		case repoFocusSkills:
-			m.rFocus = repoFocusInspector
-		default:
-			m.rFocus = repoFocusBranches
-		}
-		return m, nil
-	case "shift+tab":
-		switch m.rFocus {
-		case repoFocusBranches:
-			m.rFocus = repoFocusInspector
-		case repoFocusSkills:
-			m.rFocus = repoFocusBranches
-		default:
-			m.rFocus = repoFocusSkills
-		}
-		return m, nil
 	case "left", "h":
 		switch m.rFocus {
 		case repoFocusSkills:
@@ -1234,6 +1238,9 @@ func (m Model) updateRepoMode(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case "a":
 		m.toggleRemoteSelectAllFiltered()
+		return m, nil
+	case "u", "A":
+		m.deselectAllRemote()
 		return m, nil
 	case "i":
 		m.invertRemoteSelectionFiltered()
@@ -1944,6 +1951,10 @@ func (m *Model) toggleSelectAllFiltered() {
 	}
 }
 
+func (m *Model) deselectAllLocal() {
+	clear(m.selected)
+}
+
 func (m *Model) invertSelectionFiltered() {
 	for _, idx := range m.filteredIdx {
 		id := m.scanResult.Skills[idx].ID
@@ -2004,6 +2015,13 @@ func (m *Model) toggleRemoteSelectAllFiltered() {
 			sel[id] = true
 		}
 	}
+}
+
+func (m *Model) deselectAllRemote() {
+	if m.activeBranch == "" {
+		return
+	}
+	delete(m.remoteSelected, m.activeBranch)
 }
 
 func (m *Model) invertRemoteSelectionFiltered() {

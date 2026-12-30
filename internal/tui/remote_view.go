@@ -23,7 +23,7 @@ func (m Model) renderRepoModeBody() string {
 				m.styles.modalTitle.Render("✦ Configure your GitHub repository") + "\n\n" +
 					lipgloss.NewStyle().Foreground(colorTextMuted).Render("To browse branches and generate npx skills commands, set your repository first.") + "\n\n" +
 					m.styles.keyCap.Render("c") + m.styles.keyDesc.Render(" configure repo   ") +
-					m.styles.keyCap.Render("b") + m.styles.keyDesc.Render(" back to Local"),
+					m.styles.keyCap.Render("tab") + m.styles.keyDesc.Render(" switch view"),
 			)
 		return lipgloss.Place(m.width, m.bodyHeight(), lipgloss.Center, lipgloss.Center, card)
 	}
@@ -49,7 +49,7 @@ func (m Model) renderRepoModeBody() string {
 					lipgloss.NewStyle().Foreground(colorText).Render(m.repoBranchesErr) + "\n\n" +
 					m.styles.keyCap.Render("r") + m.styles.keyDesc.Render(" retry   ") +
 					m.styles.keyCap.Render("c") + m.styles.keyDesc.Render(" change repo   ") +
-					m.styles.keyCap.Render("b") + m.styles.keyDesc.Render(" Local mode"),
+					m.styles.keyCap.Render("tab") + m.styles.keyDesc.Render(" switch view"),
 			)
 		return lipgloss.Place(m.width, m.bodyHeight(), lipgloss.Center, lipgloss.Center, card)
 	}
@@ -63,8 +63,8 @@ func (m Model) renderRepoModeBody() string {
 			Width(boxW).
 			Render(
 				m.styles.modalTitle.Render("✦ Repository has no branches yet") + "\n\n" +
-					lipgloss.NewStyle().Foreground(colorTextMuted).Render("Switch to Local mode with [b] to select local skills and push them to your first branch.") + "\n\n" +
-					m.styles.keyCap.Render("b") + m.styles.keyDesc.Render(" go to Local   ") +
+					lipgloss.NewStyle().Foreground(colorTextMuted).Render("Switch to Local mode with [tab] to select local skills and push them to your first branch.") + "\n\n" +
+					m.styles.keyCap.Render("tab") + m.styles.keyDesc.Render(" switch view   ") +
 					m.styles.keyCap.Render("r") + m.styles.keyDesc.Render(" refresh"),
 			)
 		return lipgloss.Place(m.width, m.bodyHeight(), lipgloss.Center, lipgloss.Center, card)
@@ -225,7 +225,11 @@ func (m Model) renderRemoteSkillsPanel(panelW, panelH int) string {
 	} else if q := strings.TrimSpace(m.remoteFilterInput.Value()); q != "" {
 		filterLine = lipgloss.NewStyle().Foreground(colorCyan).Render("🔍 " + truncateWidth(q, innerW-6) + " (esc)")
 	} else {
-		filterLine = lipgloss.NewStyle().Foreground(colorTextSubtle).Render("[/] filter • [space] select • [D] delete")
+		hint := "[/] filter • [space] sel • [a] all • [u] none"
+		if innerW < lipgloss.Width(hint) {
+			hint = "[/] filter • [a] all • [u] none"
+		}
+		filterLine = lipgloss.NewStyle().Foreground(colorTextSubtle).Render(truncateWidth(hint, innerW))
 	}
 
 	var body string

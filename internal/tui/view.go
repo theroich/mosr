@@ -72,17 +72,18 @@ func (m Model) renderHeader() string {
 	brand := m.styles.brandBadge.Render("✦ MOSR")
 
 	localTab := m.styles.tabInactive.Render("📁 Local")
-	repoTab := m.styles.tabInactive.Render("⎇ Repo [b]")
-	marketTab := m.styles.tabInactive.Render("🏪 Market [m]")
+	repoTab := m.styles.tabInactive.Render("⎇ Repo")
+	marketTab := m.styles.tabInactive.Render("🏪 Market")
 	switch m.mode {
 	case modeLocal:
 		localTab = m.styles.tabActive.Render("📁 Local")
 	case modeRepo:
-		repoTab = m.styles.tabActive.Render("⎇ Repo [b]")
+		repoTab = m.styles.tabActive.Render("⎇ Repo")
 	case modeMarketplace:
-		marketTab = m.styles.tabActive.Render("🏪 Market [m]")
+		marketTab = m.styles.tabActive.Render("🏪 Market")
 	}
-	modeSwitch := localTab + repoTab + marketTab
+	tabHint := lipgloss.NewStyle().Foreground(colorTextSubtle).Render(" [tab]")
+	modeSwitch := localTab + repoTab + marketTab + tabHint
 
 	var contextPill string
 	var countPill string
@@ -241,7 +242,7 @@ func (m Model) renderListPanel(panelW, panelH int) string {
 	}
 	var titleRight string
 	if !m.isWide() {
-		titleRight = m.styles.panelSubtle.Render("[Tab: Inspector]")
+		titleRight = m.styles.panelSubtle.Render("[→: Inspector]")
 	} else if len(m.selected) > 0 {
 		titleRight = lipgloss.NewStyle().Foreground(colorEmerald).Bold(true).Render(fmt.Sprintf("%d sel.", len(m.selected)))
 	}
@@ -264,9 +265,13 @@ func (m Model) renderListPanel(panelW, panelH int) string {
 			Foreground(colorCyan).
 			Render("🔍 Filter: " + truncateWidth(q, innerW-16) + "  (esc clears)")
 	} else {
+		hint := "[/] filter • [space] select • [a] all • [u] none"
+		if innerW < lipgloss.Width(hint) {
+			hint = "[/] filter • [a] all • [u] none"
+		}
 		filterBox = lipgloss.NewStyle().
 			Foreground(colorTextSubtle).
-			Render("Press [/] to filter • [space] select")
+			Render(truncateWidth(hint, innerW))
 	}
 
 	var itemBlocks []string
@@ -431,7 +436,7 @@ func (m Model) renderInspectorPanel(panelW, panelH int) string {
 	scrollPct := fmt.Sprintf("%3.f%%", m.viewport.ScrollPercent()*100)
 	tabRight := lipgloss.NewStyle().Foreground(colorTextSubtle).Render(scrollPct)
 	if !m.isWide() {
-		tabRight = lipgloss.NewStyle().Foreground(colorTextSubtle).Render("[Tab: List] " + scrollPct)
+		tabRight = lipgloss.NewStyle().Foreground(colorTextSubtle).Render("[←: List] " + scrollPct)
 	}
 	tabLeft := tab1 + " " + tab2
 	tabGap := innerW - lipgloss.Width(tabLeft) - lipgloss.Width(tabRight)
@@ -581,32 +586,34 @@ func (m Model) renderFooter() string {
 		addHint("enter", "apply")
 		addHint("esc", "clear")
 	} else if m.mode == modeMarketplace {
-		addHint("+", "add repo")
+		addHint("tab", "view")
+		addHint("←/→", "panel")
+		addHint("+", "add")
 		addHint("space", "select")
+		addHint("a/u", "all/none")
 		addHint("s", "import")
 		addHint("D", "remove")
-		addHint("b", "my repo")
-		addHint("m", "local")
 		addHint("?", "help")
 		addHint("q", "quit")
 	} else if m.mode == modeRepo {
+		addHint("tab", "view")
 		addHint("←/→", "panel")
 		addHint("space", "select")
+		addHint("a/u", "all/none")
 		if m.cmdOpts.Yes {
 			addHint("e", "run npx")
 		}
 		addHint("w", "copy npx")
 		addHint("D", "delete")
-		addHint("m", "market")
-		addHint("b", "local")
 		addHint("?", "help")
 		addHint("q", "quit")
 	} else {
+		addHint("tab", "view")
+		addHint("←/→", "panel")
 		addHint("space", "select")
+		addHint("a/u", "all/none")
 		addHint("/", "filter")
 		addHint("s", "save")
-		addHint("b", "my repo")
-		addHint("m", "market")
 		addHint("c", "repo")
 		addHint("d", "folder")
 		addHint("?", "help")

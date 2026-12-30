@@ -72,6 +72,34 @@ func TestTUIWorkflowAndResponsiveRendering(t *testing.T) {
 		t.Fatalf("expected 0 selected skills after second 'a', got %d", len(m.selected))
 	}
 
+	// Select partial, then deselect all with 'u' and 'A'
+	m = applyKey(t, m, " ")
+	if len(m.selected) != 1 {
+		t.Fatalf("expected 1 selected skill, got %d", len(m.selected))
+	}
+	m = applyKey(t, m, "u")
+	if len(m.selected) != 0 {
+		t.Fatalf("expected 0 selected skills after 'u', got %d", len(m.selected))
+	}
+	m = applyKey(t, m, "a")
+	if len(m.selected) != 3 {
+		t.Fatalf("expected 3 selected skills after 'a', got %d", len(m.selected))
+	}
+	m = applyKey(t, m, "A")
+	if len(m.selected) != 0 {
+		t.Fatalf("expected 0 selected skills after 'A', got %d", len(m.selected))
+	}
+
+	// Switch panels in Local mode with right/left
+	m = applyKey(t, m, "right")
+	if m.focus != focusInspector {
+		t.Fatalf("expected focusInspector after 'right', got %v", m.focus)
+	}
+	m = applyKey(t, m, "left")
+	if m.focus != focusList {
+		t.Fatalf("expected focusList after 'left', got %v", m.focus)
+	}
+
 	// Filter by "frontend"
 	m = applyKey(t, m, "/")
 	for _, r := range "frontend" {
@@ -171,10 +199,27 @@ func TestTUIRepoBranchExplorerAndNPXCommand(t *testing.T) {
 	}
 	m = applyMsg(t, m, tea.WindowSizeMsg{Width: 120, Height: 36})
 
-	// Switch to Repo mode with 'b'
-	m = applyKey(t, m, "b")
+	// Switch to Repo mode with 'tab' (Local -> Repo)
+	m = applyKey(t, m, "tab")
 	if m.mode != modeRepo {
-		t.Fatalf("expected modeRepo after pressing 'b'")
+		t.Fatalf("expected modeRepo after pressing 'tab', got %v", m.mode)
+	}
+	// Verify full mode cycle with tab and shift+tab
+	m = applyKey(t, m, "tab")
+	if m.mode != modeMarketplace {
+		t.Fatalf("expected modeMarketplace after second 'tab', got %v", m.mode)
+	}
+	m = applyKey(t, m, "tab")
+	if m.mode != modeLocal {
+		t.Fatalf("expected modeLocal after third 'tab', got %v", m.mode)
+	}
+	m = applyKey(t, m, "shift+tab")
+	if m.mode != modeMarketplace {
+		t.Fatalf("expected modeMarketplace after 'shift+tab' from Local, got %v", m.mode)
+	}
+	m = applyKey(t, m, "shift+tab")
+	if m.mode != modeRepo {
+		t.Fatalf("expected modeRepo after 'shift+tab' from Market, got %v", m.mode)
 	}
 
 	branches := []git.RemoteBranch{
@@ -208,10 +253,18 @@ func TestTUIRepoBranchExplorerAndNPXCommand(t *testing.T) {
 		snapshot: snapMain,
 	})
 
-	// Move into Skills panel with 'right', select both skills
+	// Move into Skills panel with 'right', test select all / deselect all, then select both skills
 	m = applyKey(t, m, "right")
 	if m.rFocus != repoFocusSkills {
 		t.Fatalf("expected repoFocusSkills, got %v", m.rFocus)
+	}
+	m = applyKey(t, m, "a")
+	if len(m.remoteSelected["main"]) != 2 {
+		t.Fatalf("expected 2 selected remote skills after 'a', got %d", len(m.remoteSelected["main"]))
+	}
+	m = applyKey(t, m, "u")
+	if len(m.remoteSelected["main"]) != 0 {
+		t.Fatalf("expected 0 selected remote skills after 'u', got %d", len(m.remoteSelected["main"]))
 	}
 	m = applyKey(t, m, " ")
 	m = applyKey(t, m, "j")
@@ -328,10 +381,10 @@ func TestTUIMarketplaceBrowseImportAndResponsive(t *testing.T) {
 	}
 	m = applyMsg(t, m, tea.WindowSizeMsg{Width: 120, Height: 36})
 
-	// Switch to Marketplaces mode ('m')
-	m = applyKey(t, m, "m")
+	// Switch to Marketplaces mode (Local -> Repo -> Market via 'tab', or Local -> Market via 'shift+tab')
+	m = applyKey(t, m, "shift+tab")
 	if m.mode != modeMarketplace {
-		t.Fatalf("expected modeMarketplace")
+		t.Fatalf("expected modeMarketplace after 'shift+tab' from Local, got %v", m.mode)
 	}
 
 	// Open Add Marketplace modal ('+'), type "vercel-labs/agent-skills", submit
@@ -366,8 +419,16 @@ func TestTUIMarketplaceBrowseImportAndResponsive(t *testing.T) {
 		snapshot: snap,
 	})
 
-	// Move to Skills panel, select first skill, open Import modal ('s')
+	// Move to Skills panel, test select all / deselect all, select first skill, open Import modal ('s')
 	m = applyKey(t, m, "right")
+	m = applyKey(t, m, "a")
+	if len(m.marketSelected[m.activeMarketRepoURL]) != 2 {
+		t.Fatalf("expected 2 selected marketplace skills after 'a', got %d", len(m.marketSelected[m.activeMarketRepoURL]))
+	}
+	m = applyKey(t, m, "u")
+	if len(m.marketSelected[m.activeMarketRepoURL]) != 0 {
+		t.Fatalf("expected 0 selected marketplace skills after 'u', got %d", len(m.marketSelected[m.activeMarketRepoURL]))
+	}
 	m = applyKey(t, m, " ")
 	m = applyKey(t, m, "s")
 	if m.view != viewSaveModal || !m.saveFromMarketplace {
@@ -417,6 +478,8 @@ func applyKey(t *testing.T, m Model, k string) Model {
 		km = tea.KeyMsg{Type: tea.KeyEsc}
 	case "tab":
 		km = tea.KeyMsg{Type: tea.KeyTab}
+	case "shift+tab":
+		km = tea.KeyMsg{Type: tea.KeyShiftTab}
 	case "right":
 		km = tea.KeyMsg{Type: tea.KeyRight}
 	case "left":
